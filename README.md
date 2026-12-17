@@ -1,6 +1,6 @@
 # edge.ai.msheriff.com
 
-A lightweight Python chatbot using Flask, Waitress, a dedicated CPU llama.cpp
+A lightweight Python chatbot using FastAPI, Uvicorn, a dedicated CPU llama.cpp
 process, and vendored EmeraldCSS from css.msheriff.com. No frontend build step,
 Node runtime, PyTorch, Redis, or external inference API is required.
 
@@ -81,9 +81,21 @@ References: [Keycloak sizing](https://www.keycloak.org/high-availability/single-
 
 ## Run and deploy
 
-Install the pinned `requirements.txt` in a project `.venv`. Save the model and
+Create a project `.venv` and install the pinned development environment:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-test.lock
+```
+
+`requirements.lock` pins runtime dependencies; `requirements-test.lock` adds
+the HTTP test client. Save the model and
 an executable copy of `llama-server` under `.runtime/` (both ignored). Run
-`make test`, then `make runtime-test` for an explicit real-model smoke test.
+`make test` for unit/security and HTTP regression checks. Use
+`make asgi-runtime-test` for real-model HTTP authentication, load, chat,
+unload, and shutdown checks with isolated state and an unused model port.
+The original `make runtime-test` is also retained; it requires port 5515 to
+be available.
 All code changes, builds, and tests run in the development checkout.
 Optional browser QA uses `tests/preview_server.py` (a localhost-only fake OTP
 sender) and `tests/browser-qa.cjs`. Install Playwright and its Chromium browser
@@ -108,7 +120,9 @@ GoaCMS production files, services, and proxy routes are preserved.
 The web app listens on `127.0.0.1:5514`. Only its dedicated inference process
 uses `127.0.0.1:5515`. Nginx proxies HTTPS to `5514`; HTTP preserves the route
 and query string while redirecting to HTTPS. The service is limited to 3500 MiB
-and two CPU cores. Waitress runs a single process with four threads. Do not
+and two CPU cores. Uvicorn runs native ASGI in one process. Blocking database, email,
+provider and inference work runs in worker threads, keeping the event loop
+available for other requests. Lifespan shutdown unloads the model. Do not
 run multiple web workers because each would otherwise own separate model state.
 The memory display reports current resident memory, not a historical peak;
 filesystem cache and operating-system memory are not included.
@@ -118,7 +132,7 @@ is used when a separate API key is absent. `SENDERMESH_FROM_EMAIL` defaults to
 `noreply@sendermesh.com`. Secret values remain in the central protected file.
 The model subprocess receives a small explicit environment without credentials.
 
-## Verification
+## Original deployment verification
 
 Deployed over HTTPS with a dedicated certificate. The live home page, static
 assets, `/healthz`, and `/api/status` return `200`. Anonymous
@@ -349,10 +363,19 @@ which persists across restarts; prompts and outputs are never stored there.
 Newly downloaded models display **Not measured** until their first successful
 inference. Viewing the report never loads a model or creates the statistics DB.
 
+## FastAPI migration verification
+
+The migration was tested before deployment: all 59 shared behavioral tests
+passed on Flask/Waitress first, then passed unchanged on FastAPI/Uvicorn.
+Three additional ASGI checks cover lifecycle cleanup, streamed body limits,
+and trusted proxy client addresses. The JavaScript checks and real-model
+ASGI smoke test also pass. A clean environment contains no Flask or Waitress.
+See [migration details](docs/fastapi-migration.md).
+
 ## Next steps
 
+- Deploy the tested FastAPI/Uvicorn release with `make local`, then verify HTTPS login, model controls, chat, and shutdown behavior.
 - Sign into Keycloak as admin using KC_BOOTSTRAP_ADMIN_PASSWORD from the protected central secrets file and replace the temporary bootstrap account.
 - Define the Keycloak realm/client and intended OTP or SSO flow before connecting chatbot authentication to Keycloak.
 - Compare D and E on real prompts before approving a new default; keep A and B available for comparison.
-- Test an administrator Hugging Face download and confirm compatibility and available RAM before loading the added model.
-- Measure latency and peak memory with the longest expected prompts before increasing context length or concurrency.
+- Test an administrator Hugging Face download and confirm compatibility and available RAM before loading; measure latency and peak memory with the longest expected prompts before increasing context length or concurrency.

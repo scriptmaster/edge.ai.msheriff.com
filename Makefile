@@ -1,13 +1,18 @@
-.PHONY: test runtime-test local
+.PHONY: test runtime-test asgi-runtime-test local
+
+PYTHON ?= .venv/bin/python
 
 test:
-	.venv/bin/python -m unittest discover -s tests -v
+	$(PYTHON) -m unittest discover -s tests -v
 	node --check static/chat.js
 	node --check static/model-speeds.js
 	node tests/memory-ui.cjs
 
 runtime-test:
-	.venv/bin/python tests/integration_runtime.py
+	$(PYTHON) tests/integration_runtime.py
+
+asgi-runtime-test:
+	$(PYTHON) tests/integration_asgi.py
 
 local:
 	./deploy/install.sh

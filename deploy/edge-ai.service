@@ -1,5 +1,5 @@
 [Unit]
-Description=edge.ai.msheriff.com Python chatbot
+Description=edge.ai.msheriff.com FastAPI chatbot (Uvicorn)
 After=network.target
 
 [Service]

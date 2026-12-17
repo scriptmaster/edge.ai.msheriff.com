@@ -9,7 +9,7 @@ if [[ "$EDGE_SOURCE" != /root/repos/edge.ai.msheriff.com || $EUID -ne 0 ]]; then
     exit 1
 fi
 cd "$EDGE_SOURCE"
-.venv/bin/python -m unittest discover -s tests
+make test
 printf '%s  %s\n' \
     5a1395716f7913741cc51d98581b9b1228d80987a9f7d3664106742eb06bba83 \
     .runtime/SmolLM2-135M-Instruct-Q8_0.gguf | sha256sum --check --status
