@@ -20,7 +20,10 @@ class CurrentTimeTest(unittest.TestCase):
         from model import is_current_time_question
         for text in ["what is the time right now", "What time is it?",
                      "What's the time now?", "Current time", "Time now please",
-                     "Tell me the current time in UTC.", "What’s the time in GMT?"]:
+                     "Tell me the current time in UTC.", "What’s the time in GMT?",
+                     "Please tell me what time it is right now.",
+                     "Can you tell me the time?", "Could you tell me what time it is?",
+                     "What time is it now, please?", "What is the current time?"]:
             with self.subTest(text=text):
                 self.assertTrue(is_current_time_question(text))
         for text in ["What is time?", "Explain time zones.",
@@ -81,3 +84,53 @@ class CurrentTimeTest(unittest.TestCase):
                 result = model.reply([{"role": "user", "content": "What time is it?"}])
             self.assertEqual(result, encoded)
             encode.assert_called_once_with("/encode", {"text": "What time is it?"}, timeout=60)
+
+    def test_local_clock_function_returns_structured_fresh_utc(self):
+        from model import get_current_time
+        first = datetime(2026, 12, 17, 11, 0, 0, tzinfo=timezone.utc)
+        second = datetime(2026, 12, 17, 11, 0, 7, tzinfo=timezone.utc)
+        with patch("model.datetime") as clock:
+            clock.now.side_effect = [first, second]
+            self.assertEqual(get_current_time(), {
+                "timestamp": "2026-12-17T11:00:00+00:00",
+                "timezone": "UTC", "source": "server_clock",
+            })
+            self.assertEqual(get_current_time()["timestamp"], second.isoformat())
+        self.assertEqual(clock.now.call_args_list, [
+            unittest.mock.call(timezone.utc), unittest.mock.call(timezone.utc),
+        ])
+
+    def test_http_followup_reads_clock_again_for_each_chat_model(self):
+        from pathlib import Path
+        from app import create_app
+        from starlette.testclient import TestClient
+        first = datetime(2026, 12, 17, 11, 0, 0, tzinfo=timezone.utc)
+        second = datetime(2026, 12, 17, 11, 0, 7, tzinfo=timezone.utc)
+        origin = "https://edge.ai.msheriff.com"
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"EDGE_STATE_DIR": folder}):
+            for label in ["B", "D", "E"]:
+                with self.subTest(model=label):
+                    model = Catalog("/missing", "/missing")
+                    model.select(label)
+                    model.state = "loaded"
+                    app = create_app({
+                        "TESTING": True,
+                        "EDGE_AUTH_SECRET": "local-clock-test-secret" * 3,
+                        "AUTH_DB": str(Path(folder) / "auth.sqlite"),
+                    }, controller=model)
+                    messages = [{"role": "user", "content": "What time is it?"}]
+                    with TestClient(app, base_url=origin) as client, patch("model.datetime") as clock, patch.object(model, "request") as inference:
+                        clock.now.side_effect = [first, second]
+                        for expected in [first, second]:
+                            response = client.post("/api/chat", json={"messages": messages}, headers={"Origin": origin})
+                            self.assertEqual(response.status_code, 200)
+                            answer = response.json()
+                            self.assertEqual(answer["paragraphs"][0], expected.strftime("%Y-%m-%d %H:%M:%S UTC"))
+                            self.assertEqual(response.headers["Cache-Control"], "no-store")
+                            messages += [
+                                {"role": "assistant", "content": answer["paragraphs"][0]},
+                                {"role": "user", "content": "Please tell me what time it is right now."},
+                            ]
+                        inference.assert_not_called()
+                        self.assertEqual(clock.now.call_count, 2)
+                    self.assertFalse((Path(folder) / "model-speeds.sqlite").exists())

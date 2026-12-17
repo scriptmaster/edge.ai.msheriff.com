@@ -85,9 +85,10 @@ def validate_document(document):
 
 
 CURRENT_TIME_QUESTION = re.compile(
+    r"(?:please )?(?:(?:can|could|would) you )?"
     r"(?:what time is it|"
     r"what(?: is|'s) (?:the (?:current )?|current )time|"
-    r"tell me (?:the )?(?:current )?time|"
+    r"tell me (?:(?:the )?(?:current )?time|what time it is)|"
     r"(?:the )?current time|time)"
     r"(?: (?:right now|now|currently|in utc|utc|in gmt|gmt|please))*"
 )
@@ -97,16 +98,27 @@ def is_current_time_question(question):
     if not isinstance(question, str):
         return False
     text = " ".join(question.casefold().replace("’", "'").split())
+    text = re.sub(r",\s*please(?=[ ?.!]*$)", " please", text)
     return bool(CURRENT_TIME_QUESTION.fullmatch(text.rstrip(" ?.!")))
+
+
+def get_current_time(now=None):
+    """Read the live clock per call; never infer or cache a time answer."""
+    current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    return {
+        "timestamp": current.isoformat(timespec="seconds"),
+        "timezone": "UTC",
+        "source": "server_clock",
+    }
 
 
 def current_time_document(question, now=None):
     if not is_current_time_question(question):
         return None
-    current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    result = get_current_time(now=now)
     return {
         "paragraphs": [
-            current.strftime("%Y-%m-%d %H:%M:%S UTC"),
+            result["timestamp"].replace("T", " ").replace("+00:00", " UTC"),
             "This is the current time from the server clock in UTC.",
         ],
     }
