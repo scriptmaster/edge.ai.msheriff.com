@@ -1,0 +1,42 @@
+[
+  {
+    "model": "C",
+    "question": "The capital of France is [MASK].",
+    "expected": "Paris",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": false,
+    "seconds": 1.1866033778060228,
+    "document": {
+      "paragraphs": [
+        "Paris",
+        "The completed text is “The capital of France is Paris”."
+      ],
+      "predictions": [
+        "Paris"
+      ],
+      "predicted_token_ids": [
+        2201
+      ]
+    }
+  },
+  {
+    "model": "C",
+    "question": "The opposite of hot is [MASK].",
+    "expected": "cold",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": false,
+    "seconds": 0.1251547138672322,
+    "document": {
+      "paragraphs": [
+        "cold",
+        "The completed text is “The opposite of hot is cold”."
+      ],
+      "predictions": [
+        "cold"
+      ],
+      "predicted_token_ids": [
+        2569
+      ]
+    }
+  }
+]

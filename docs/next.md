@@ -1,0 +1,5 @@
+- Sign into Keycloak as admin using KC_BOOTSTRAP_ADMIN_PASSWORD from the protected central secrets file and replace the temporary bootstrap account.
+- Define the Keycloak realm/client and intended OTP or SSO flow before connecting chatbot authentication to Keycloak.
+- Compare D and E on real prompts before approving a new default; keep A and B available for comparison.
+- Test an administrator Hugging Face download and confirm compatibility and available RAM before loading the added model.
+- Measure latency and peak memory with the longest expected prompts before increasing context length or concurrency.

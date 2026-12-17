@@ -1,0 +1,38 @@
+[Unit]
+Description=edge.ai.msheriff.com Python chatbot
+After=network.target
+
+[Service]
+Type=simple
+User=edge-ai
+Group=edge-ai
+WorkingDirectory=/var/www/edge.ai.msheriff.com
+EnvironmentFile=/var/www/keys/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Environment=EDGE_STATE_DIR=/var/lib/edge-ai
+Environment=EDGE_AUTH_DB=/var/lib/edge-ai/auth.sqlite
+Environment=EDGE_MODEL_BINARY=/var/lib/edge-ai/runtime/llama-server
+Environment=EDGE_MODEL_PATH=/var/lib/edge-ai/models/SmolLM2-135M-Instruct-Q8_0.gguf
+ExecStart=/var/www/edge.ai.msheriff.com/.venv/bin/python /var/www/edge.ai.msheriff.com/app.py
+Restart=on-failure
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/edge-ai
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=3500M
+MemoryHigh=3072M
+CPUQuota=200%
+TasksMax=128
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

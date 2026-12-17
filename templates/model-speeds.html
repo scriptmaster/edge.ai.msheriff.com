@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Model speed — edge.ai.msheriff.com</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/model-speeds.css">
+  <script src="/static/model-speeds.js" defer></script>
+</head>
+<body>
+<main>
+  <a href="/">Back to chat</a>
+  <h1>Model speed</h1>
+  <p>Server request latency in seconds. Initial CPU trials plus successful live model requests; loading time and server-calculated arithmetic are excluded.</p>
+  <div class="table-scroll">
+  <table>
+    <caption>Average response time by model</caption>
+    <thead><tr><th scope="col">Model</th><th scope="col">Task</th><th scope="col">Average</th><th scope="col">Fastest</th><th scope="col">Slowest</th><th scope="col">Samples</th><th scope="col">Live samples</th></tr></thead>
+    <tbody id="speed-rows">
+    {% for model in models %}
+    <tr><th scope="row">Model {{ model.id }}<small>{{ model.name }}</small></th><td>{{ model.capability }}</td>
+    {% if model.speed %}
+    <td>{{ '%.2f'|format(model.speed.avg_seconds) }} s</td><td>{{ '%.2f'|format(model.speed.min_seconds) }} s</td><td>{{ '%.2f'|format(model.speed.max_seconds) }} s</td><td>{{ model.speed.count }}</td><td>{{ model.speed.live_count }}</td>
+    {% else %}<td colspan="5">Not measured</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">A encodes text; C predicts masked words; the other built-in models generate chat. Different tasks and prompt lengths are not directly comparable. Initial trials use small samples. Token-per-second rates were not measured.</p>
+  <p id="report-status" role="status">Updates every 10 seconds while this page is visible.</p>
+</main>
+</body>
+</html>

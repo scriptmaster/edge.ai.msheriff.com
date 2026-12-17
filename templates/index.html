@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#047857">
+  <meta name="description" content="A small, local AI chatbot with concise JSON answers and transparent memory usage.">
+  <title>edge.ai.msheriff.com</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/emerald-v2.min.css">
+  <link rel="stylesheet" href="/static/emerald-palette-emerald.css">
+  <link rel="stylesheet" href="/static/chat.css">
+  <script src="/static/chat.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#message">Skip to chat</a>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="edge.ai.msheriff.com home"><span class="brand-mark" aria-hidden="true">e</span><span>edge<span class="brand-domain">.ai.msheriff.com</span></span></a>
+  <div class="live-metrics" aria-label="Live server memory and model status">
+    <div class="model-indicator"><span id="state-dot" class="state-dot" aria-hidden="true"></span><span id="model-state" role="status">Connecting</span></div>
+    <div class="memory-stack"><div class="memory-metric"><span id="memory-total">—</span><span class="metric-label">RAM</span></div><span id="memory-free" class="memory-free" title="Available server RAM, including reclaimable cache">(Free: —)</span></div>
+    <button id="metrics-toggle" class="icon-button" type="button" aria-label="Show memory details" aria-expanded="false">ⓘ</button>
+    <div id="memory-details" class="metric-popover" hidden><strong>Resident memory</strong><dl><div><dt>Python app</dt><dd id="memory-app">—</dd></div><div><dt>Model process</dt><dd id="memory-model">—</dd></div><div><dt>Model on disk</dt><dd id="memory-disk">—</dd></div></dl><p>Current RSS, refreshed every 3 seconds. Stopping the model releases its memory.</p></div>
+  </div>
+</header>
+<div class="workspace">
+  <aside class="sidebar" aria-label="Chat controls">
+    <button id="new-chat" class="new-chat" type="button"><span aria-hidden="true">＋</span> New chat</button>
+    <div class="sidebar-section"><div class="current-chat"><span class="chat-glyph" aria-hidden="true">◌</span><span id="conversation-name">A fresh conversation</span></div></div>
+    <div class="sidebar-bottom">
+      <div class="engine-card"><span class="engine-symbol" aria-hidden="true">✧</span><p><button id="model-controls" class="model-controls" type="button" disabled><strong>Model B</strong></button><small>Runs locally · CPU inference</small></p></div>
+      <button id="open-admin" class="admin-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6ZM9 12l2 2 4-4"/></svg><span id="admin-label">Admin sign in</span></button>
+      <a class="css-credit" href="https://css.msheriff.com/" target="_blank" rel="noopener noreferrer">Styled with EmeraldCSS <span aria-hidden="true">✧</span></a>
+    </div>
+  </aside>
+  <main class="chat-main">
+    <div class="chat-toolbar"><button id="mobile-new-chat" class="text-button" type="button">New chat</button><button id="mobile-admin" class="text-button" type="button">Admin</button></div>
+    <div class="chat-scroll" id="chat-scroll">
+      <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+        <div class="welcome-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 7 39 25 57 32 39 39 32 57 25 39 7 32 25 25Z"/><path d="m51 5 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg></div>
+        <h1 id="welcome-title">What’s on your mind?</h1>
+        <div class="suggestions" aria-label="Suggested prompts">
+          <button class="suggestion" type="button" data-prompt="Explain what a JSON document is in two short paragraphs."><span aria-hidden="true">{ }</span><strong>Make it simple</strong><small>Explain a JSON document</small></button>
+          <button class="suggestion" type="button" data-prompt="Give me three practical tips for writing clearly."><span aria-hidden="true">✎</span><strong>Find the right words</strong><small>Get tips for clear writing</small></button>
+          <button class="suggestion" type="button" data-prompt="What is the difference between RAM and disk storage?"><span aria-hidden="true">▦</span><strong>Understand something</strong><small>Compare RAM and storage</small></button>
+        </div>
+      </section>
+      <section id="messages" class="messages" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></section>
+    </div>
+    <div class="composer-area">
+      <p id="chat-error" class="error-message" role="alert" hidden></p>
+      <form id="chat-form" class="composer">
+        <label class="sr-only" for="message">Your message</label><textarea id="message" rows="2" maxlength="2000" placeholder="Write a question" required></textarea>
+        <div class="composer-footer"><span id="composer-hint">Enter to send · Shift + Enter for a new line</span><button id="send" class="send-button" type="submit" aria-label="Send message">Send</button></div>
+      </form>
+      <p class="chat-footnote">A small model can make mistakes. Verify important answers. <span>No chat history is saved on the server.</span></p>
+    </div>
+  </main>
+</div>
+<dialog id="admin-dialog" aria-labelledby="admin-title">
+  <div class="dialog-heading"><span class="dialog-symbol" aria-hidden="true">◇</span><button id="close-admin" class="icon-button" type="button" aria-label="Close admin panel">×</button></div>
+  <h2 id="admin-title">Model controls</h2>
+  <section id="login-panel">
+    <form id="request-form"><label for="admin-email">Administrator email</label><input id="admin-email" type="email" placeholder="Enter your email" required autocomplete="username"><button id="request-code" class="primary-button" type="submit">Send login code</button></form>
+    <form id="verify-form" hidden><label for="otp">Six-digit email code</label><input id="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required><button class="primary-button" type="submit">Verify and sign in</button><button id="resend-code" class="text-button" type="button">Send a new code</button></form>
+    <p class="login-note">Sent through SenderMesh. Expires in 10 minutes.</p>
+  </section>
+  <section id="controls-panel" hidden><p class="signed-in">Signed in as <strong>Administrator</strong></p><div class="admin-model"><div><p id="admin-state">Unloaded</p></div><span class="format-pill">CPU</span></div><label for="model-choice">Choose model</label><select id="model-choice"><option value="A">Model A</option><option value="B" selected>Model B</option></select><p id="model-capability" class="login-note"></p><div class="model-actions"><button id="load-model" class="primary-button" type="button">Load model</button><button id="unload-model" class="secondary-button" type="button">Unload model</button></div><a class="text-button speed-report-link" href="/admin/model-speeds" target="_blank" rel="noopener noreferrer" aria-label="Model speed table (opens in a new window)">Model speed table</a><details class="hf-search"><summary>Find another model on Hugging Face</summary><form id="hf-search-form"><label for="hf-query">Search GGUF models</label><input id="hf-query" maxlength="120" placeholder="Organization/model" required><button type="submit" class="secondary-button">Search</button></form><label for="hf-repo">Repository</label><select id="hf-repo" aria-label="Search results"></select><button id="hf-files" type="button" class="text-button">Show GGUF files</button><label for="hf-file">File (up to 3 GB)</label><select id="hf-file"></select><button id="hf-download" type="button" class="secondary-button" disabled>Download</button><p id="hf-progress" role="status"></p></details><button id="logout" class="text-button" type="button">Sign out</button></section>
+  <p id="admin-notice" class="admin-notice" role="status"></p>
+</dialog>
+</body>
+</html>

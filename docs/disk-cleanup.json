@@ -1,0 +1,438 @@
+{
+  "date_client": "2026-11-29",
+  "initial_available_approx_bytes": 55574528,
+  "final_available_bytes": 23504781312,
+  "filesystem_total_bytes": 103865303040,
+  "summary": "Cleared unused reinstallable build/download/package caches and inactive node_modules after live/scheduled dependency checks.",
+  "earlier_actions": [
+    {
+      "command": "go clean -cache",
+      "path": "/root/.cache/go-build",
+      "approx_reclaimed_bytes": 3221225472
+    },
+    {
+      "path": "/var/cache/apt/pkgcache.bin and srcpkgcache.bin",
+      "reclaimed_bytes": 152825856
+    },
+    {
+      "path": "/var/log/syslog.1",
+      "action": "lossless gzip with verified complete history",
+      "reclaimed_bytes": 256905216
+    }
+  ],
+  "audit_reports": [
+    {
+      "path": "/tmp/codex-temp-cache-cleanup-report.json",
+      "report": {
+        "removed": [
+          {
+            "path": "/tmp/courses-go-cache",
+            "allocated_bytes": 1906151424
+          },
+          {
+            "path": "/tmp/errdb-pulse-go-cache",
+            "allocated_bytes": 616415232
+          },
+          {
+            "path": "/tmp/goacms-review-go-cache",
+            "allocated_bytes": 629645312
+          },
+          {
+            "path": "/tmp/goacms-root-build-cache",
+            "allocated_bytes": 292196352
+          },
+          {
+            "path": "/tmp/goacms-ticket-go-cache",
+            "allocated_bytes": 418541568
+          },
+          {
+            "path": "/tmp/goacms-visitors-cache",
+            "allocated_bytes": 334409728
+          },
+          {
+            "path": "/tmp/mcp-discovery-go-cache",
+            "allocated_bytes": 1103470592
+          },
+          {
+            "path": "/tmp/radigocms-external-go-cache",
+            "allocated_bytes": 578412544
+          },
+          {
+            "path": "/tmp/radigocms-hourly-go-cache",
+            "allocated_bytes": 381730816
+          },
+          {
+            "path": "/tmp/go-build3997269130",
+            "allocated_bytes": 23109632
+          },
+          {
+            "path": "/tmp/go-build565479800",
+            "allocated_bytes": 19734528
+          },
+          {
+            "path": "/tmp/node-compile-cache",
+            "allocated_bytes": 14221312
+          },
+          {
+            "path": "/tmp/courses-npm-cache",
+            "allocated_bytes": 85397504
+          }
+        ],
+        "sum_allocated_bytes": 6403436544,
+        "free_before_bytes": 3375988736,
+        "free_after_bytes": 9779404800,
+        "preserved": [
+          "/tmp/courses-go-mod",
+          "/tmp/courses-nuget",
+          "/tmp/courses-dotnet-home",
+          "/tmp/course-orchardcore",
+          "/tmp/errdb-postgres17",
+          "all /tmp/edge-* files",
+          "all backup/model/data files",
+          "all /var/www node_modules pending review"
+        ]
+      }
+    },
+    {
+      "path": "/tmp/codex-additional-dependency-cleanup-report.json",
+      "report": {
+        "removed": [
+          {
+            "path": "/var/www/fs/wallwork-console/node_modules",
+            "allocated_bytes": 130519040
+          },
+          {
+            "path": "/var/www/alo-api-v5/app/node_modules",
+            "allocated_bytes": 28893184
+          },
+          {
+            "path": "/tmp/courses-nuget",
+            "allocated_bytes": 188755968
+          },
+          {
+            "path": "/tmp/courses-dotnet-home/.local/share/NuGet/http-cache",
+            "allocated_bytes": 51585024
+          },
+          {
+            "path": "/tmp/courses-dotnet-home/.templateengine",
+            "allocated_bytes": 704512
+          },
+          {
+            "path": "/tmp/courses-dotnet-home/.dotnet/sdk-advertising",
+            "allocated_bytes": 24576
+          }
+        ],
+        "sum_allocated_bytes": 400482304,
+        "free_before_bytes": 14640635904,
+        "free_after_bytes": 15013646336,
+        "source_manifests_and_lockfiles_unchanged": true,
+        "preserved_dotnet_config": "/tmp/courses-dotnet-home/.nuget/NuGet/NuGet.Config",
+        "preserved_modules": [
+          "/var/www/radigodev-chatbot/node_modules",
+          "/var/www/radigodev/node_modules",
+          "/var/www/blog/node_modules",
+          "/var/www/errdb/uptime-kuma/node_modules"
+        ]
+      }
+    },
+    {
+      "path": "/tmp/codex-root-cache-cleanup-report.json",
+      "report": {
+        "generated_at_utc": "2026-11-28T18:52:14.977563+00:00",
+        "scope": "Root and Hermes reinstallable caches plus inactive /var/www/radigodev-chatbot/node_modules after QA completion; parent-agent Go build cleanup and other agents are excluded.",
+        "authorization": "User requested maximal safe disk cleanup of reinstallable caches/modules, preserving models and in-use runtime dependencies.",
+        "passes": [
+          {
+            "name": "root_reinstallable_caches",
+            "removed": [
+              {
+                "path": "/root/.npm/_cacache",
+                "allocated_bytes": 1030324224
+              },
+              {
+                "path": "/root/.npm/_logs",
+                "allocated_bytes": 454656
+              },
+              {
+                "path": "/root/.npm/_prebuilds",
+                "allocated_bytes": 32768
+              },
+              {
+                "path": "/root/.npm/_npx/0cf6ff1fad43f633",
+                "allocated_bytes": 12353536
+              },
+              {
+                "path": "/root/.npm/_npx/fd3bca3c548369c0",
+                "allocated_bytes": 13352960
+              },
+              {
+                "path": "/root/.npm/_npx/b388654678d519d9",
+                "allocated_bytes": 10141696
+              },
+              {
+                "path": "/root/.npm/_npx/ba16b138af87a83e",
+                "allocated_bytes": 196104192
+              },
+              {
+                "path": "/root/.npm/_npx/bc929ef4963a6f17",
+                "allocated_bytes": 194527232
+              },
+              {
+                "path": "/root/.cache/pip",
+                "allocated_bytes": 167788544
+              },
+              {
+                "path": "/root/.cache/pip-audit",
+                "allocated_bytes": 1753088
+              },
+              {
+                "path": "/root/.cache/pip-tools",
+                "allocated_bytes": 2539520
+              },
+              {
+                "path": "/root/.cache/node-gyp",
+                "allocated_bytes": 193314816
+              },
+              {
+                "path": "/root/.cache/electron",
+                "allocated_bytes": 115056640
+              },
+              {
+                "path": "/root/.cache/composer",
+                "allocated_bytes": 212992
+              },
+              {
+                "path": "/root/.cache/mesa_shader_cache",
+                "allocated_bytes": 1318912
+              },
+              {
+                "path": "/root/.cache/fontconfig",
+                "allocated_bytes": 589824
+              },
+              {
+                "path": "/root/.cache/ms-playwright/chromium-1161",
+                "allocated_bytes": 588713984
+              },
+              {
+                "path": "/root/.cache/ms-playwright/chromium-1181",
+                "allocated_bytes": 617639936
+              },
+              {
+                "path": "/root/.cache/ms-playwright/chromium-1187",
+                "allocated_bytes": 622231552
+              },
+              {
+                "path": "/root/.cache/ms-playwright/chromium_headless_shell-1161",
+                "allocated_bytes": 324874240
+              },
+              {
+                "path": "/root/.cache/ms-playwright/chromium_headless_shell-1181",
+                "allocated_bytes": 337948672
+              },
+              {
+                "path": "/root/.cache/ms-playwright/chromium_headless_shell-1187",
+                "allocated_bytes": 336048128
+              }
+            ],
+            "removed_allocated_bytes": 4767322112
+          },
+          {
+            "name": "duplicate_download_archives",
+            "removed": [
+              {
+                "path": "/root/.cache/errdb-docker/docker-29.9.3.tgz",
+                "allocated_bytes": 86368256
+              },
+              {
+                "path": "/root/.cache/deno/dl/release/v2.9.4/deno-x86_64-unknown-linux-gnu.zip",
+                "allocated_bytes": 43839488
+              }
+            ],
+            "removed_allocated_bytes": 130207744
+          },
+          {
+            "name": "hermes_reinstallable_caches",
+            "removed": [
+              {
+                "path": "/home/hermes/.npm/_cacache",
+                "allocated_bytes": 304979968
+              },
+              {
+                "path": "/home/hermes/.npm/_npx",
+                "allocated_bytes": 18161664
+              },
+              {
+                "path": "/home/hermes/.cache/ms-playwright",
+                "allocated_bytes": 676491264
+              },
+              {
+                "path": "/home/hermes/.cache/electron",
+                "allocated_bytes": 115056640
+              },
+              {
+                "path": "/home/hermes/.cache/node-gyp",
+                "allocated_bytes": 67747840
+              },
+              {
+                "path": "/home/hermes/.cache/pip",
+                "allocated_bytes": 35667968
+              },
+              {
+                "path": "/home/hermes/.cache/uv",
+                "allocated_bytes": 229502976
+              }
+            ],
+            "removed_allocated_bytes": 1447608320,
+            "estimated_physical_reclaimed_bytes": 1228169216,
+            "accounting_note": "Allocated size includes hardlinks retained in installed Hermes runtimes; estimate counts blocks whose last directory entry was removed."
+          },
+          {
+            "name": "nuget_http_cache",
+            "removed": [
+              {
+                "path": "/root/.local/share/NuGet/http-cache",
+                "allocated_bytes": 313266176
+              }
+            ],
+            "removed_allocated_bytes": 313266176
+          },
+          {
+            "name": "post_qa_reinstallable_browser_and_old_checkout_dependencies",
+            "removed": [
+              {
+                "path": "/root/.cache/ms-playwright",
+                "allocated_bytes": 963756032
+              },
+              {
+                "path": "/root/.npm/_npx/705bc6b22212b352",
+                "allocated_bytes": 19169280
+              },
+              {
+                "path": "/root/.npm/_npx/e41f203b7505f1fb",
+                "allocated_bytes": 4096
+              },
+              {
+                "path": "/var/www/radigodev-chatbot/node_modules",
+                "allocated_bytes": 159191040
+              }
+            ],
+            "removed_allocated_bytes": 1142120448,
+            "estimated_physical_reclaimed_bytes": 1142120448,
+            "measured_available_bytes_before": 22363336704,
+            "measured_available_bytes_after": 23505453056,
+            "measured_available_bytes_delta": 1142116352,
+            "authorization_note": "Parent confirmed local/public QA completed, all owned browser processes closed, and no app runtime needs these caches. User requested maximum cleanup of reinstallable modules/caches.",
+            "source_and_lockfiles_unchanged": true,
+            "current_dev_dependencies_and_edge_venv_preserved": true
+          }
+        ],
+        "total_removed_allocated_bytes": 7800524800,
+        "accounting_note": "Amounts are pre-deletion du -B1 allocated bytes. Do not equate their sum with exact physical free-space gain because hardlinks and concurrent filesystem activity affect that figure.",
+        "checks": [
+          "Read applicable instructions",
+          "Inspected live process exe/cwd/argv/open files; Hermes scan also checked memory maps",
+          "Checked targeted system and user scheduled configuration references",
+          "Preserved current compatible browser QA runtime",
+          "Confirmed extracted binaries before deleting download archives",
+          "Confirmed NuGet directory contains only HTTP cache .dat files and has no live/scheduled reference",
+          "After QA completion, final live/scheduled-use check found no users of remaining browser caches, npx runners, or old checkout node_modules; source/lockfile hashes and Git status remained unchanged"
+        ],
+        "exclusions": [
+          "/root/go/pkg/mod",
+          "/var/www/radigodev/edge.ai.msheriff.com/.venv",
+          "/home/hermes/.hermes",
+          "/root/.cache/errdb-ci-tools/bin",
+          "/root/.cache/errdb-docker/docker",
+          "/root/.cache/errdb-helm-tools",
+          "/root/.cache/errdb-release-tools",
+          "/root/.cache/errdb-release-postgres",
+          "/root/.cache/deno except the duplicate release ZIP",
+          "/root/.cache/esbuild",
+          "/root/.local/bin",
+          "/root/.local/share/zed",
+          "/root/.local/share/mise",
+          "AI model files/caches, installed application/tool runtimes, Go runtime module dependencies, application source/data, backups, credentials, and all unrelated user data",
+          "/var/www/radigodev/node_modules"
+        ],
+        "released_after_qa_exclusions": [
+          "/root/.cache/ms-playwright/chromium-1193",
+          "/root/.cache/ms-playwright/chromium_headless_shell-1193",
+          "/root/.cache/ms-playwright/ffmpeg-1011",
+          "/root/.npm/_npx/705bc6b22212b352",
+          "Newly active npx directories, including /root/.npm/_npx/e41f203b7505f1fb",
+          "/var/www/radigodev-chatbot/node_modules/playwright-core"
+        ]
+      }
+    },
+    {
+      "path": "/var/tmp/disk-cleanup-system-final-20261129.json",
+      "report": {
+        "started_at_utc": "2026-11-28T18:46:38Z",
+        "finished_at_utc": "2026-11-28T18:46:44Z",
+        "removals": [
+          {
+            "path": "/root/.nuget/packages",
+            "allocated_bytes_before": 3515420672,
+            "removed": true
+          },
+          {
+            "path": "/root/.bun/install/cache",
+            "allocated_bytes_before": 62681088,
+            "removed": true
+          },
+          {
+            "path": "/root/.nvm/.cache",
+            "allocated_bytes_before": 46223360,
+            "removed": true
+          },
+          {
+            "path": "/root/ftc/node_modules",
+            "allocated_bytes_before": 983642112,
+            "removed": true
+          },
+          {
+            "path": "/root/fs/ftc-ui-web-pr203/node_modules",
+            "allocated_bytes_before": 904638464,
+            "removed": true
+          },
+          {
+            "path": "/root/dev/sendermesh-mail-go/web/node_modules",
+            "allocated_bytes_before": 156635136,
+            "removed": true
+          },
+          {
+            "path": "/root/dev/dotgoose/course-site/examples/booking-lab/contracts/node_modules",
+            "allocated_bytes_before": 46055424,
+            "removed": true
+          },
+          {
+            "path": "/root/dev/dotgoose/course-site/examples/booking-lab/frontend/node_modules",
+            "allocated_bytes_before": 91213824,
+            "removed": true
+          },
+          {
+            "path": "/root/tests/js/node_modules",
+            "allocated_bytes_before": 53903360,
+            "removed": true
+          }
+        ],
+        "preserved_manifest_and_config_count": 12,
+        "preserved_checksums_verified": true,
+        "filesystem_free_bytes_before": 16662523904,
+        "filesystem_free_bytes_after": 22515650560,
+        "filesystem_free_delta_bytes": 5853126656,
+        "candidate_allocated_bytes_sum": 5860413440
+      }
+    }
+  ],
+  "preserved": [
+    "AI model files and download caches",
+    "Go module/download packages",
+    "active Node dependencies and deployment build dependencies",
+    "application source and lockfiles",
+    "databases, backups, uploads, swapfile, credentials and chat history",
+    "installed services and tool runtimes"
+  ],
+  "accounting": "Allocated-byte totals can include hardlinked files; final available filesystem space is the authoritative post-cleanup measurement. The new chatbot runtime/model was installed after cleanup.",
+  "post_qa_cleanup": "Removed the temporary Playwright browser/runner caches and inactive radigodev-chatbot node_modules after public browser QA completed. Source and lockfiles were verified unchanged."
+}

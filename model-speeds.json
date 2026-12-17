@@ -1,0 +1,35 @@
+{
+  "measured_on": "2026-11-29",
+  "models": {
+    "A": {
+      "count": 1,
+      "total_seconds": 0.19177965191192925,
+      "min_seconds": 0.19177965191192925,
+      "max_seconds": 0.19177965191192925
+    },
+    "B": {
+      "count": 5,
+      "total_seconds": 4.986801463877782,
+      "min_seconds": 0.508065546862781,
+      "max_seconds": 1.8276795709971339
+    },
+    "C": {
+      "count": 2,
+      "total_seconds": 1.311758091673255,
+      "min_seconds": 0.1251547138672322,
+      "max_seconds": 1.1866033778060228
+    },
+    "D": {
+      "count": 5,
+      "total_seconds": 9.50246359524317,
+      "min_seconds": 1.7727780169807374,
+      "max_seconds": 2.197144146077335
+    },
+    "E": {
+      "count": 5,
+      "total_seconds": 51.79089087154716,
+      "min_seconds": 9.058320451993495,
+      "max_seconds": 11.990426654927433
+    }
+  }
+}

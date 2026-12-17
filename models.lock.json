@@ -1,0 +1,16 @@
+{
+  "D": {
+    "repo": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
+    "revision": "8ed288026e23958ad9dfa92d53ed773a8eee7125",
+    "file": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+    "sha256": "b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5",
+    "bytes": 730895168
+  },
+  "E": {
+    "repo": "bartowski/LiquidAI_LFM2-8B-A1B-GGUF",
+    "revision": "f7fbec05be1ea68b83d83393e8fdd2359dad9bf8",
+    "file": "LiquidAI_LFM2-8B-A1B-IQ2_M.gguf",
+    "sha256": "b95448d7f31a12736fbf91b081f839ff4074d8bd21bbdfc494b54bd64841dede",
+    "bytes": 2650602432
+  }
+}

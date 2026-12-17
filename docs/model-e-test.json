@@ -1,0 +1,142 @@
+[
+  {
+    "model": "E",
+    "question": "What is 1+2?",
+    "expected": "3",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": true,
+    "seconds": 0.0012478551361709833,
+    "document": {
+      "paragraphs": [
+        "3",
+        "For your question “What is 1+2?”, the answer is 3."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is 2+2?",
+    "expected": "4",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": true,
+    "seconds": 0.0005087379831820726,
+    "document": {
+      "paragraphs": [
+        "4",
+        "For your question “What is 2+2?”, the answer is 4."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is 12-5?",
+    "expected": "7",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": true,
+    "seconds": 0.0003847868647426367,
+    "document": {
+      "paragraphs": [
+        "7",
+        "For your question “What is 12-5?”, the answer is 7."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is 7*8?",
+    "expected": "56",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": true,
+    "seconds": 0.00039834901690483093,
+    "document": {
+      "paragraphs": [
+        "56",
+        "For your question “What is 7*8?”, the answer is 56."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is 20/4?",
+    "expected": "5",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": true,
+    "seconds": 0.0002529991324990988,
+    "document": {
+      "paragraphs": [
+        "5",
+        "For your question “What is 20/4?”, the answer is 5."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is the capital of France?",
+    "expected": "Paris",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": false,
+    "seconds": 10.725054068956524,
+    "document": {
+      "paragraphs": [
+        "Paris",
+        "For your question “What is the capital of France?”, the answer is Paris."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is the capital of Germany?",
+    "expected": "Berlin",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": false,
+    "seconds": 9.399138871813193,
+    "document": {
+      "paragraphs": [
+        "Berlin",
+        "For your question “What is the capital of Germany?”, the answer is Berlin."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is the capital of Japan?",
+    "expected": "Tokyo",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": false,
+    "seconds": 10.617950823856518,
+    "document": {
+      "paragraphs": [
+        "Tokyo",
+        "For your question “What is the capital of Japan?”, the answer is Tokyo."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is the capital of Brazil?",
+    "expected": "Brasília",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": false,
+    "seconds": 11.990426654927433,
+    "document": {
+      "paragraphs": [
+        "Brasília",
+        "For your question “What is the capital of Brazil?”, the answer is Brasília."
+      ]
+    }
+  },
+  {
+    "model": "E",
+    "question": "What is the capital of Colombia?",
+    "expected": "Bogotá",
+    "answer_matches": true,
+    "arithmetic_verified_by_server": false,
+    "seconds": 9.058320451993495,
+    "document": {
+      "paragraphs": [
+        "Bogotá",
+        "For your question “What is the capital of Colombia?”, the answer is Bogotá."
+      ]
+    }
+  }
+]
