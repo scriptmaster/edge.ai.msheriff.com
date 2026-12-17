@@ -4,7 +4,9 @@ import os
 import time
 from pathlib import Path
 from urllib.error import HTTPError
-from model import ModelController, ModelError, arithmetic_answer
+from model import (
+ ModelController, ModelError, arithmetic_answer, is_current_time_question,
+)
 from speeds import ModelSpeeds
 
 BUILTINS = {
@@ -69,8 +71,11 @@ class Catalog(ModelController):
   start=time.monotonic()
   result=self._reply(messages)
   elapsed=time.monotonic()-start
-  calculated=choice not in ['A','C'] and arithmetic_answer(messages[-1]['content']) is not None
-  if not calculated:self.speeds.record(choice,elapsed)
+  server_answer=choice not in ['A','C'] and (
+   arithmetic_answer(messages[-1]['content']) is not None
+   or is_current_time_question(messages[-1]['content'])
+  )
+  if not server_answer:self.speeds.record(choice,elapsed)
   return result
  def _reply(self,messages):
   if self.selected=='B':return super().reply(messages)

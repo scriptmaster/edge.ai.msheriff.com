@@ -2,6 +2,7 @@
 import json
 import re
 from decimal import Decimal
+from datetime import datetime, timezone
 import os
 import subprocess
 import threading
@@ -81,6 +82,34 @@ def validate_document(document):
     ):
         raise ModelError("The model did not produce short paragraphs.", 502)
     return {"paragraphs": [item.strip() for item in paragraphs]}
+
+
+CURRENT_TIME_QUESTION = re.compile(
+    r"(?:what time is it|"
+    r"what(?: is|'s) (?:the (?:current )?|current )time|"
+    r"tell me (?:the )?(?:current )?time|"
+    r"(?:the )?current time|time)"
+    r"(?: (?:right now|now|currently|in utc|utc|in gmt|gmt|please))*"
+)
+
+
+def is_current_time_question(question):
+    if not isinstance(question, str):
+        return False
+    text = " ".join(question.casefold().replace("’", "'").split())
+    return bool(CURRENT_TIME_QUESTION.fullmatch(text.rstrip(" ?.!")))
+
+
+def current_time_document(question, now=None):
+    if not is_current_time_question(question):
+        return None
+    current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    return {
+        "paragraphs": [
+            current.strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "This is the current time from the server clock in UTC.",
+        ],
+    }
 
 
 def arithmetic_answer(question):
@@ -295,6 +324,9 @@ class ModelController:
             calculated = arithmetic_answer(messages[-1]["content"])
             if calculated is not None:
                 return short_answer_document(calculated, messages[-1]["content"])
+            clock_document = current_time_document(messages[-1]["content"])
+            if clock_document is not None:
+                return clock_document
             try:
                 result = self.request("/v1/chat/completions", {
                     "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
@@ -325,6 +357,9 @@ class ModelController:
             calculated = arithmetic_answer(messages[-1]["content"])
             if calculated is not None:
                 return short_answer_document(calculated, messages[-1]["content"])
+            clock_document = current_time_document(messages[-1]["content"])
+            if clock_document is not None:
+                return clock_document
             prompt = f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n"
             for message in messages:
                 content = message["content"].replace("<|", "< |")

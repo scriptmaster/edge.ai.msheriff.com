@@ -355,7 +355,7 @@ Initial CPU measurements from the saved integration trials (2026-11-29):
 These are small samples of different tasks: A encodes, C predicts masked words,
 and B/D/E generate text. Prompt and output lengths differ; this is not a
 controlled ranking. No tokens-per-second measurements are claimed. Loading,
-failed requests, and server-calculated arithmetic are excluded.
+failed requests, and server-calculated arithmetic or clock replies are excluded.
 
 `model-speeds.json` seeds the existing trials. Successful live inference adds
 only aggregate counts and durations to `/var/lib/edge-ai/model-speeds.sqlite`,
@@ -430,6 +430,18 @@ service. This app uses the approved standard local database SDK instead.
 
 References: [Python memory client](https://github.com/surrealdb/surrealdb.py/tree/main/memory),
 [Agent Memory deployment options](https://surrealdb.com/agent-memory).
+
+## Current-time questions
+
+Questions such as "What is the time right now?" return a fresh date/time from
+the server's UTC clock, including the UTC label, in the existing `paragraphs`
+JSON format. This applies to chat models, including D. A model must still be
+loaded; busy and unloaded responses retain their existing behavior. Encoder A
+and masked-word model C keep their original tasks.
+
+The clock is read for each request. Clock replies do not invoke generation or
+add model-speed samples. Questions about time complexity, the nature of time,
+or other topics continue through normal model inference.
 
 ## Next steps
 
