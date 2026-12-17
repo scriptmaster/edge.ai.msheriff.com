@@ -1,3 +1,4 @@
+from web_client import client_for, config_for, extensions_for
 import json
 import os
 import tempfile
@@ -65,14 +66,14 @@ class SpeedTest(unittest.TestCase):
         model = Catalog('/missing', '/missing')
         app = create_app({'AUTH_DB':str(self.root/'auth.sqlite'),
                           'EDGE_AUTH_SECRET':'test'*16}, controller=model)
-        client = app.test_client()
+        client = client_for(app)
         self.assertEqual(client.get('/admin/model-speeds').status_code, 401)
         self.assertEqual(client.get('/api/model/catalog').status_code, 401)
         public = client.get('/').get_data(as_text=True)
         self.assertNotIn('EdgeCoder', public)
         self.assertIn('href="/admin/model-speeds"', public)
         self.assertIn('target="_blank" rel="noopener noreferrer"', public)
-        auth = app.extensions['edge_auth']
+        auth = extensions_for(app)['edge_auth']
         handle, code = auth.new_challenge()
         client.set_cookie(SESSION_COOKIE, auth.verify(handle, code))
         page = client.get('/admin/model-speeds')

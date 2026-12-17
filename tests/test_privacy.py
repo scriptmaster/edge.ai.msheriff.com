@@ -1,3 +1,4 @@
+from web_client import client_for, config_for, extensions_for
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +12,7 @@ class PrivacyTest(unittest.TestCase):
             model = Catalog('/missing', '/missing')
             app = create_app({'AUTH_DB': str(Path(folder)/'auth.sqlite'),
                               'EDGE_AUTH_SECRET': 'test'*16}, controller=model)
-            client = app.test_client()
+            client = client_for(app)
             html = client.get('/').get_data(as_text=True)
             for identity in ['msheriffusa', 'SmolLM', 'EdgeCoder']:
                 self.assertNotIn(identity, html)

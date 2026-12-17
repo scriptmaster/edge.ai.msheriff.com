@@ -1,3 +1,4 @@
+from web_client import client_for, config_for, extensions_for
 import hashlib
 import io
 import json
@@ -40,7 +41,7 @@ class HFTest(unittest.TestCase):
  def test_search_is_admin_only(self):
   with tempfile.TemporaryDirectory() as folder:
    app=create_app({'AUTH_DB':str(Path(folder)/'auth.sqlite'),'EDGE_AUTH_SECRET':'test'*16},controller=Catalog('/missing','/missing'))
-   client=app.test_client()
+   client=client_for(app)
    for route in ['/api/models/search?q=LiquidAI','/api/models/files?repo=LiquidAI/model','/api/models/download']:
     self.assertEqual(client.get(route).status_code,401)
  def test_already_loaded_large_model_does_not_reload(self):

@@ -1,3 +1,4 @@
+from web_client import client_for, config_for, extensions_for
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,9 +20,9 @@ class MemoryAdminTest(unittest.TestCase):
             app = create_app({'AUTH_DB':str(Path(folder)/'auth.sqlite'),
                               'EDGE_AUTH_SECRET':'test'*16},
                              controller=Catalog('/missing','/missing'))
-            client = app.test_client()
+            client = client_for(app)
             self.assertEqual(client.get('/api/model/catalog').status_code, 401)
-            auth = app.extensions['edge_auth']
+            auth = extensions_for(app)['edge_auth']
             handle, code = auth.new_challenge()
             token = auth.verify(handle, code)
             client.set_cookie(SESSION_COOKIE, token)

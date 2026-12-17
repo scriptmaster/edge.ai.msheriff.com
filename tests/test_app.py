@@ -1,3 +1,4 @@
+from web_client import client_for, config_for, extensions_for
 import concurrent.futures
 import json
 import os
@@ -48,8 +49,8 @@ class APITest(unittest.TestCase):
             "EDGE_AUTH_SECRET": "test-secret-never-use-in-production" * 2,
             "AUTH_DB": str(Path(self.temp.name) / "auth.sqlite"),
         }, controller=self.model, sender=lambda code, config: self.codes.append(code))
-        self.client = self.app.test_client()
-        self.auth = self.app.extensions["edge_auth"]
+        self.client = client_for(self.app)
+        self.auth = extensions_for(self.app)["edge_auth"]
 
     def tearDown(self):
         self.temp.cleanup()
@@ -107,7 +108,7 @@ class APITest(unittest.TestCase):
     def test_code_cannot_replay_and_requires_challenge_cookie(self):
         self.login()
         self.assertEqual(self.post("/api/auth/verify", {"code": self.codes[-1]}).status_code, 401)
-        other = self.app.test_client()
+        other = client_for(self.app)
         result = other.post("/api/auth/verify", json={"code": self.codes[-1]}, base_url=ORIGIN, headers={"Origin": ORIGIN})
         self.assertEqual(result.status_code, 401)
 
@@ -122,8 +123,8 @@ class APITest(unittest.TestCase):
         def fail(code, config):
             self.codes.append(code)
             raise AuthError("Delivery failed.", 503)
-        self.app = create_app(self.app.config, controller=self.model, sender=fail)
-        client = self.app.test_client()
+        self.app = create_app(config_for(self.app), controller=self.model, sender=fail)
+        client = client_for(self.app)
         result = client.post("/api/auth/request-code", json={"email": ADMIN_EMAIL}, base_url=ORIGIN, headers={"Origin": ORIGIN})
         self.assertEqual(result.status_code, 503)
         with self.auth.connection() as db:
@@ -158,7 +159,7 @@ class APITest(unittest.TestCase):
 
     def test_session_persists_across_restart_and_revokes(self):
         csrf = self.login()
-        other = AuthStore(self.auth.path, self.app.config["EDGE_AUTH_SECRET"])
+        other = AuthStore(self.auth.path, config_for(self.app)["EDGE_AUTH_SECRET"])
         token = self.client.get_cookie(SESSION_COOKIE, domain="edge.ai.msheriff.com").value
         self.assertEqual(other.session(token)["csrf"], csrf)
         other.logout(token)
