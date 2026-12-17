@@ -1,0 +1,5 @@
+DEFINE TABLE IF NOT EXISTS fact SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS text ON fact TYPE string;
+DEFINE FIELD IF NOT EXISTS tokens ON fact TYPE array<string>;
+DEFINE FIELD IF NOT EXISTS updated_at ON fact TYPE datetime;
+DEFINE INDEX IF NOT EXISTS fact_tokens ON fact FIELDS tokens;

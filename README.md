@@ -372,10 +372,69 @@ and trusted proxy client addresses. The JavaScript checks and real-model
 ASGI smoke test also pass. A clean environment contains no Flask or Waitress.
 See [migration details](docs/fastapi-migration.md).
 
+## Server and SurrealDB RAM
+
+The existing RAM popover includes server used/total RAM, available server RAM,
+Python app RSS, local SurrealDB RSS, model RSS and model file size. Process
+figures use MiB; server used/total uses GiB. Server used
+excludes buffer/cache, matching the host's `free` accounting. The existing free
+percentage remains `MemAvailable / MemTotal`; the main RAM number still reports
+Python plus model RSS. These process readings are parts of server usage and
+must not be added to the server total. SurrealDB is a shared service.
+
+`GET /api/status` adds `system_used_bytes`, `surrealdb_bytes`, and
+`surrealdb_state`. Local SurrealDB RSS comes from readable `/proc` process
+status files. Unknown measurements are null and display an em dash; a stopped
+service reports zero with a stopped label. Disconnected readings are cleared.
+No container socket access or elevated application privileges are needed.
+
+## Local saved facts
+
+Administrator controls include **Saved facts**, with **Remember** and **Recall**
+actions. Remember explicitly saves a fact; Recall searches by name or keyword.
+The normal chat flow does not automatically save or recall facts. Public
+visitors cannot access saved facts; results and inputs clear at sign-out or
+when a memory request rejects an expired session, including responses arriving
+after sign-out.
+
+The standard `surrealdb==3.0.0` SDK connects to the existing local SurrealDB 4.0.2
+server. Facts live in the dedicated `edge_ai` namespace and `memory` database,
+using a database-scoped account. The existing disk-backed database container
+and its other databases are preserved. No separate Agent Memory service or
+embedding model is started. Recall uses keyword overlap, not semantic inference
+or automatic entity extraction.
+
+- `POST /api/memory/remember` saves a fact, returns `201`, and requires the admin
+  session, exact Origin and CSRF token. Body: `{"text":"Alice was promoted to CTO."}`.
+- `GET /api/memory/recall?q=Alice` returns up to ten matching facts to the signed-in
+  administrator, with `no-store` caching.
+
+Facts are limited to 2,000 characters and queries to 500. Repeating the same
+trimmed fact updates its existing record. User text is bound as query parameters.
+Database failures return a generic `503` while normal chat and model controls
+remain independent. The SDK is loaded only when memory is used.
+
+Protected settings in `/var/www/keys/.env` are `EDGE_SURREALDB_URL`,
+`EDGE_SURREALDB_NAMESPACE`, `EDGE_SURREALDB_DATABASE`, `EDGE_SURREALDB_USERNAME`,
+and `EDGE_SURREALDB_PASSWORD`. Credentials are not included in the repository.
+The fact schema is in `deploy/memory-schema.surql`.
+
+`make memory-runtime-test` tests the real SDK and private APIs with an isolated
+auth database, fake OTP sender and one unique fact, then removes only that fact.
+It uses process settings, or the protected central file when readable. All 76
+unit/security/metrics tests and JavaScript checks pass; desktop/mobile browser
+checks cover RAM, saved facts, logout privacy and layout.
+
+The vendor's `surrealdb.memory.Memory` example targets its separate Agent Memory
+service. This app uses the approved standard local database SDK instead.
+
+References: [Python memory client](https://github.com/surrealdb/surrealdb.py/tree/main/memory),
+[Agent Memory deployment options](https://surrealdb.com/agent-memory).
+
 ## Next steps
 
-- Deploy the tested FastAPI/Uvicorn release with `make local`, then verify HTTPS login, model controls, chat, and shutdown behavior.
 - Sign into Keycloak as admin using KC_BOOTSTRAP_ADMIN_PASSWORD from the protected central secrets file and replace the temporary bootstrap account.
 - Define the Keycloak realm/client and intended OTP or SSO flow before connecting chatbot authentication to Keycloak.
+- Add administrator-only correction and deletion of saved facts while keeping public chat isolated from private memory.
 - Compare D and E on real prompts before approving a new default; keep A and B available for comparison.
 - Test an administrator Hugging Face download and confirm compatibility and available RAM before loading; measure latency and peak memory with the longest expected prompts before increasing context length or concurrency.

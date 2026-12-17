@@ -5,8 +5,9 @@ let status = { state: 'connecting' };
 let pending = false;
 let messages = [];
 let adminModels = [];
+let memoryEpoch = 0;
 const dialog = $('admin-dialog');
-const size = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+const size = (bytes) => `${(bytes / 1048576).toFixed(1)} MiB`;
 
 async function api(path, body) {
   const options = { credentials: 'same-origin', headers: {} };
@@ -35,14 +36,21 @@ function paintStatus() {
   $('model-choice').value = (status.model || 'Model B').replace('Model ', '');
   $('state-dot').className = `state-dot ${status.state}`;
   $('admin-state').textContent = status.error || label;
-  $('memory-total').textContent = status.total_bytes === undefined ? '—' : size(status.total_bytes);
+  const measured = value => status.state !== 'offline' && Number.isFinite(value);
+  const memorySize = value => measured(value) ? size(value) : '—';
+  $('memory-total').textContent = memorySize(status.total_bytes);
   const free = status.state === 'offline' ? undefined : status.system_free_percent;
   $('memory-free').textContent = Number.isFinite(free) ? `(Free: ${free.toFixed(1)}%)` : '(Free: —)';
   $('memory-free').className = 'memory-free' + (Number.isFinite(free) ? (free < 5 ? ' red' : free < 25 ? ' yellow' : ' green') : '');
   paintAdminModels();
-  $('memory-app').textContent = size(status.app_bytes || 0);
-  $('memory-model').textContent = size(status.model_bytes || 0);
-  $('memory-disk').textContent = size(status.model_file_bytes || 0);
+  $('memory-app').textContent = memorySize(status.app_bytes);
+  $('memory-model').textContent = memorySize(status.model_bytes);
+  $('memory-disk').textContent = memorySize(status.model_file_bytes);
+  $('memory-surreal').textContent = memorySize(status.surrealdb_bytes)
+    + (measured(status.surrealdb_bytes) && status.surrealdb_state === 'stopped' ? ' (stopped)' : '');
+  $('memory-system').textContent = measured(status.system_used_bytes) && measured(status.system_total_bytes)
+    ? `${(status.system_used_bytes / 1073741824).toFixed(2)} / ${(status.system_total_bytes / 1073741824).toFixed(2)} GiB` : '—';
+  $('memory-available').textContent = memorySize(status.system_available_bytes);
   $('load-model').disabled = ['loaded','loading','unloading'].includes(status.state);
   $('unload-model').disabled = ['unloaded','unloading','offline','connecting'].includes(status.state);
   const available = status.state === 'loaded';
@@ -81,6 +89,11 @@ function paintSession() {
   $('mobile-admin').textContent = session.admin ? 'Controls' : 'Admin';
   if (!session.admin) {
     adminModels = [];
+    memoryEpoch++;
+    $('memory-text').value = '';
+    $('memory-query').value = '';
+    $('memory-notice').textContent = '';
+    $('memory-results').replaceChildren();
     $('hf-repo').replaceChildren();
     $('hf-file').replaceChildren();
     $('hf-query').value = '';
@@ -297,3 +310,56 @@ $('hf-download').addEventListener('click',async()=>{
  try{await api('/api/models/download',{repo:$('hf-repo').value,filename:$('hf-file').value});if(!hfPolling){hfPolling=true;pollDownload();}}
  catch(error){$('hf-progress').textContent=error.message;}
 });
+
+async function rememberFact(event) {
+  event.preventDefault();
+  const epoch = memoryEpoch;
+  const button = $('remember-fact');
+  button.disabled = true;
+  try {
+    await api('/api/memory/remember', {text: $('memory-text').value});
+    if (!session.admin || epoch !== memoryEpoch) return;
+    $('memory-text').value = '';
+    $('memory-notice').textContent = 'Fact saved.';
+  } catch (error) {
+    if (session.admin && epoch === memoryEpoch) {
+      if (error.status === 401) {
+        session = {admin: false};
+        paintSession();
+        notice(error.message, true);
+      } else $('memory-notice').textContent = error.message;
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function recallFacts(event) {
+  event.preventDefault();
+  const epoch = memoryEpoch;
+  const button = $('recall-facts');
+  button.disabled = true;
+  try {
+    const result = await api('/api/memory/recall?q=' + encodeURIComponent($('memory-query').value));
+    if (!session.admin || epoch !== memoryEpoch) return;
+    $('memory-results').replaceChildren(...result.hits.map(hit => {
+      const item = document.createElement('li');
+      item.textContent = hit.text;
+      return item;
+    }));
+    $('memory-notice').textContent = result.hits.length ? `${result.hits.length} saved facts found.` : 'No matching facts.';
+  } catch (error) {
+    if (session.admin && epoch === memoryEpoch) {
+      if (error.status === 401) {
+        session = {admin: false};
+        paintSession();
+        notice(error.message, true);
+      } else $('memory-notice').textContent = error.message;
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('remember-form').addEventListener('submit', rememberFact);
+$('recall-form').addEventListener('submit', recallFacts);

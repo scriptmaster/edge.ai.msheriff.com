@@ -22,6 +22,8 @@ from auth import ADMIN_EMAIL, OTP_SECONDS, SESSION_SECONDS, AuthError, AuthStore
 from model import ModelError
 from catalog import Catalog
 from hf_models import HuggingFaceModels
+from runtime_metrics import surreal_memory
+from local_memory import LocalMemory
 
 SESSION_COOKIE = "__Host-edge-session"
 CHALLENGE_COOKIE = "__Host-edge-challenge"
@@ -151,7 +153,7 @@ async def request_json(request: Request):
         raise HTTPException(400) from None
 
 
-def create_app(config=None, controller=None, sender=None):
+def create_app(config=None, controller=None, sender=None, memory_store=None):
     settings = {
         "PUBLIC_ORIGIN": "https://edge.ai.msheriff.com",
         "EDGE_AUTH_SECRET": os.environ.get("EDGE_AUTH_SECRET", ""),
@@ -161,6 +163,9 @@ def create_app(config=None, controller=None, sender=None):
         "SENDERMESH_SUPER_ADMIN_TOKEN": os.environ.get("SENDERMESH_SUPER_ADMIN_TOKEN", ""),
         "SENDERMESH_FROM_EMAIL": os.environ.get("SENDERMESH_FROM_EMAIL", ""),
     }
+    for name in ["URL", "NAMESPACE", "DATABASE", "USERNAME", "PASSWORD"]:
+        key = "EDGE_SURREALDB_" + name
+        settings[key] = os.environ.get(key, "")
     if config:
         settings.update(config)
     auth = AuthStore(settings["AUTH_DB"], settings["EDGE_AUTH_SECRET"])
@@ -169,6 +174,8 @@ def create_app(config=None, controller=None, sender=None):
         os.environ.get("EDGE_MODEL_PATH", "/var/lib/edge-ai/models/SmolLM2-135M-Instruct-Q8_0.gguf"),
     )
     hf = HuggingFaceModels(os.environ.get("EDGE_STATE_DIR", "/var/lib/edge-ai"))
+
+    memory = memory_store or LocalMemory(settings)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -180,7 +187,7 @@ def create_app(config=None, controller=None, sender=None):
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None,
                   openapi_url=None, redirect_slashes=False)
     app.state.config = settings
-    app.state.services = {"edge_auth": auth, "edge_model": model, "edge_hf": hf}
+    app.state.services = {"edge_auth": auth, "edge_model": model, "edge_hf": hf, "edge_memory": memory}
     app.add_middleware(RequestPolicyMiddleware, auth=auth, config=settings)
     # Nginx overwrites these headers and connects over loopback. Trust no
     # other peer. Uvicorn's outer proxy handling is disabled below.
@@ -221,7 +228,7 @@ def create_app(config=None, controller=None, sender=None):
 
     @app.api_route("/api/status", methods=["GET", "HEAD"])
     def status():
-        return model.status()
+        return {**model.status(), **surreal_memory()}
 
     @app.api_route("/api/auth/session", methods=["GET", "HEAD"])
     def session(request: Request):
@@ -314,6 +321,19 @@ def create_app(config=None, controller=None, sender=None):
     @app.post("/api/model/unload", dependencies=[Depends(require_csrf)])
     def unload():
         return model.unload()
+
+    @app.post("/api/memory/remember", dependencies=[Depends(require_csrf)],
+              status_code=201)
+    def remember_fact(payload=Depends(request_json)):
+        auth.limit("memory-write", [(60, 20)])
+        text = payload.get("text") if isinstance(payload, dict) else None
+        return {"fact": memory.remember(text)}
+
+    @app.api_route("/api/memory/recall", methods=["GET", "HEAD"],
+                   dependencies=[Depends(require_admin)])
+    def recall_facts(request: Request):
+        auth.limit("memory-read", [(60, 60)])
+        return {"hits": memory.recall(request.query_params.get("q", ""))}
 
     @app.post("/api/chat", dependencies=[Depends(limit_chat)])
     def chat(request: Request, payload=Depends(request_json)):

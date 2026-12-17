@@ -11,6 +11,11 @@
 - Run `make test` for the unit and JavaScript checks. `make runtime-test`
   explicitly starts a model on port 5515; check that port is available first.
   `make asgi-runtime-test` tests real-model HTTP behavior on an isolated port.
+- `make memory-runtime-test` exercises the configured local SurrealDB and
+  private HTTP APIs with a unique fixture, then deletes only that fixture.
+- Saved facts use the standard SurrealDB SDK and a database-scoped account.
+  Keep memory APIs administrator-only; public chat must not save or recall facts
+  automatically.
 - When deployment is requested, run `make local` as root from this repository.
 - Keep credentials only in `/var/www/keys/.env`, with directory mode `0700`
   and file mode `0600`. Never print or commit secret values.

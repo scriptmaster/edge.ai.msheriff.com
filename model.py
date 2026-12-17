@@ -44,11 +44,15 @@ def system_memory(path="/proc/meminfo"):
     values = {}
     for line in Path(path).read_text().splitlines():
         key, value = line.split(":", 1)
-        if key in {"MemTotal", "MemAvailable"}:
+        if key in {"MemTotal", "MemAvailable", "MemFree",
+                   "Buffers", "Cached", "SReclaimable"}:
             values[key] = int(value.split()[0]) * 1024
     total = values["MemTotal"]
     available = values["MemAvailable"]
+    cache = sum(values.get(key, 0) for key in ["Buffers", "Cached", "SReclaimable"])
+    used = total - values.get("MemFree", available) - cache
     return {
+        "system_used_bytes": max(0, min(total, used)),
         "system_total_bytes": total,
         "system_available_bytes": available,
         "system_free_percent": available * 100 / total,
